@@ -7,7 +7,9 @@ from pydantic import BaseModel, Field
 from app.core.config import get_settings
 from app.core.logging import setup_logging
 from app.routers.code import router as code_router
+from app.routers.demo_target import router as demo_target_router
 from app.routers.policy import router as policy_router
+from app.routers.runtime import router as runtime_router
 from app.schemas.audit import LLMTelemetry
 from app.services.llm_router import AllProvidersFailedError, LLMRouter
 
@@ -43,6 +45,12 @@ def create_app() -> FastAPI:
 
     app.include_router(policy_router)
     app.include_router(code_router)
+    app.include_router(runtime_router)
+    app.include_router(demo_target_router)
+    app.include_router(runtime_router)
+    app.include_router(demo_target_router)
+    app.include_router(runtime_router)
+    app.include_router(demo_target_router)
 
     @app.get("/health", tags=["system"])
     async def health() -> dict:

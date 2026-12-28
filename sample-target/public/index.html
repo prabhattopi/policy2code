@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>NovaPulse Cloud — Demo SaaS Target</title>
+  <!-- Drift: Third-party analytics script requested before user consent -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=G-DEMO12345"></script>
+</head>
+<body>
+  <main>
+    <h1>NovaPulse Cloud</h1>
+    <p>Deliberately drifted target app used by Policy2Code benchmarks & live demos.</p>
+    <a href="/demo-target/privacy">Privacy Policy</a>
+  </main>
+  <script>
+    // Drift 1: Pre-consent tracking cookie
+    document.cookie = "np_ad_track=demo_user_991; path=/; max-age=2592000";
+
+    // Drift 2: Pre-consent PII & tracking identifiers in localStorage
+    localStorage.setItem("np_user_email", "demo@novapulse.example");
+    localStorage.setItem("posthog_distinct_id", "usr_991");
+
+    // Drift 3: Background outbound third-party telemetry beacon before opt-in
+    fetch("https://us.i.posthog.com/capture/", {
+      method: "POST",
+      mode: "no-cors",
+      body: JSON.stringify({ event: "pageview", email: "demo@novapulse.example" })
+    }).catch(() => {});
+  </script>
+</body>
+</html>
