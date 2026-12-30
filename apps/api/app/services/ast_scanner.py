@@ -90,6 +90,11 @@ _NETWORK_CALLS = (
 
 _EXTERNAL_URL_RE = re.compile(r"https?://[^\s'\"`)]+", re.IGNORECASE)
 _LOCAL_HOST_RE = re.compile(r"https?://(localhost|127\.0\.0\.1|0\.0\.0\.0)", re.IGNORECASE)
+_SHARE_DOMAIN_HINT_RE = re.compile(
+    r"(adbroker|doubleclick|facebook|analytics|posthog|mixpanel|segment|amplitude|ads|marketing|webhook|ingest)",
+    re.IGNORECASE,
+)
+_OUTBOUND_WRITE_RE = re.compile(r"(\.post|\.put|sendBeacon|method\s*:\s*['\"]post['\"]|json\s*=|body\s*:)", re.IGNORECASE)
 
 _COMMENT_NODE_TYPES = {"comment"}
 _IMPORT_NODE_TYPES = {"import_statement", "import_from_statement"}
@@ -315,11 +320,14 @@ class ASTCodeScanner:
             external_urls = [u for u in urls if not _LOCAL_HOST_RE.match(u)]
             if external_urls:
                 target_url = external_urls[0]
-                category = (
-                    ObligationCategory.ENCRYPTION_SECURITY
-                    if target_url.lower().startswith("http://")
-                    else ObligationCategory.THIRD_PARTY_SHARING
-                )
+                if target_url.lower().startswith("http://"):
+                    category = ObligationCategory.ENCRYPTION_SECURITY
+                elif _SHARE_DOMAIN_HINT_RE.search(target_url) or (
+                    _OUTBOUND_WRITE_RE.search(full_call) and _PII_IDENTIFIERS.search(full_call)
+                ):
+                    category = ObligationCategory.THIRD_PARTY_SHARING
+                else:
+                    return
                 results.append(
                     CodeFinding(
                         id="CODE-00",
