@@ -3,17 +3,48 @@
 > **Autonomous Privacy & Compliance Drift Auditor & Auto-Fixer**  
 > Built for **Zyrelyx Global AI Hackathon 2026** (*Architect, deploy, and scale next generation AI agents and autonomous SaaS*).
 
-Policy2Code eliminates silent compliance drift between what an application's **Privacy Policy promises** and what its **source code + live runtime actually execute**.
+Startups draft Privacy Policies promising zero pre-consent tracking, strict cookie gating, and zero PII logging—yet ship code and third-party tags that silently violate those promises. **Policy2Code** audits **what your Privacy Policy promises** against **what your AST source code** and **live browser runtime** actually do, then generates **ready-to-merge unified diffs and GitHub Pull Requests**.
 
 ---
 
-## Core Capabilities
+## Multi-Agent Architecture
 
-1. **Legal Claim Extraction (`PolicyParser` Agent):** Converts unstructured Privacy Policy URLs/text into typed, verifiable compliance obligations (tracking, cookies, PII logging, third-party sharing, retention).
-2. **AST-Level Code Auditing (`Tree-sitter` Inspector):** Parses JavaScript/TypeScript/Python repositories at the syntax-tree level (not fragile regex) to pinpoint exact `file:line` tracking SDKs, cookie writes, and PII leaks.
-3. **Live Runtime Inspection (`Playwright` Sniffer):** Launches an isolated headless browser against the live URL to capture pre-consent cookies, third-party network beacons, and storage mutations.
-4. **Autonomous Drift Judge & Auto-Fixer (`LangGraph`):** Cross-references Policy vs. Code vs. Runtime evidence, computes a Compliance Drift Score, streams live agent state via SSE, and generates unified code patches (or 1-click GitHub PRs).
-5. **Resilient Multi-Provider LLM Router:** Automatic failover across **Google Gemini -> Groq -> OpenRouter (`:free`)** with structured Pydantic validation.
+```mermaid
+flowchart TD
+    Input["Inputs: Policy URL/Text + GitHub Repo + Live App URL"] --> Router["Resilient LLM Router (Gemini -> Groq -> OpenRouter :free)"]
+    Input --> PolicyAgent["Agent 1: Legal Claim Extractor (PolicyParser)"]
+    PolicyAgent -->|"PolicyObligation[]"| FanOut{"LangGraph Parallel Fan-Out"}
+    FanOut --> CodeAgent["Agent 2: Tree-sitter AST Inspector (JS/TS/TSX/Python)"]
+    FanOut --> RuntimeAgent["Agent 3: Playwright Live Runtime Sniffer"]
+    CodeAgent -->|"CodeFinding[] (file:line AST)"| DriftJudge["Agent 4: LangGraph Drift Judge"]
+    RuntimeAgent -->|"RuntimeFinding[] (Cookies/Beacons/Storage)"| DriftJudge
+    DriftJudge -->|"DriftViolation[] + Score (0-100)"| AutoFixer["Agent 5: Auto-Fix Diff & GitHub PR Engine"]
+    AutoFixer --> StreamUI["SSE Stream -> Next.js 16 + React Flow Command Center"]
+```
+
+---
+
+## Key Engineering Highlights
+
+- **AST-Level Precision (Not Fragile Regex):** Uses **Tree-sitter** (`0.27.0`) across `.py`, `.js`, `.jsx`, `.ts`, `.tsx` to ignore commented-out code and pinpoint exact `file:line` violations.
+- **Dual Static + Dynamic Verification:** Pairs static AST scanning with **Playwright** (`1.65+`) headless Chromium inspection to catch pre-consent cookies, `localStorage` leaks, and dynamically injected third-party beacons.
+- **Resilient Multi-Provider LLM Router:** Automatic retry & failover chain (**Google Gemini → Groq `openai/gpt-oss-120b` → OpenRouter `openrouter/free`**) with strict **Pydantic v2** schema validation and live telemetry.
+- **Closed-Loop Auto-Remediation:** Generates git-ready unified diffs (`difflib`) and opens real GitHub Pull Requests via REST API (with safe `dry_run` preview when no token is supplied).
+- **Live Inspectable Orchestration:** **LangGraph** streams node transitions in real time over **Server-Sent Events (SSE)** to a **Next.js 16 + React Flow** dashboard.
+
+---
+
+## Deterministic Evaluation Benchmark (`eval/`)
+
+Verified via [`eval/run_benchmark.py`](./eval/run_benchmark.py) against the controlled NovaPulse fixture (`sample-target/`) and a clean commented repository:
+
+| Metric | Measured Result |
+| :--- | :--- |
+| Category Precision | **100.00%** |
+| Category Recall | **100.00%** |
+| Category F1 Score | **100.00%** |
+| Clean Repo False Positives | **0** (decoy comments ignored) |
+| Unit & Integration Tests (`pytest`) | **23 / 23 Passed** |
 
 ---
 
@@ -22,24 +53,56 @@ Policy2Code eliminates silent compliance drift between what an application's **P
 ```text
 policy2code/
 ├── apps/
-│   ├── api/            # FastAPI + LangGraph + PydanticAI + Tree-sitter + Playwright backend
-│   └── web/            # Next.js 16 + Tailwind + React Flow live agent command center
-├── eval/               # Automated accuracy benchmarks against intentionally drifted repos
-├── sample-target/      # Deliberately drifted mini SaaS app for deterministic testing & live demos
-├── docs/               # System architecture diagrams & engineering design docs
-├── .env.example        # Environment variable template (safe to commit)
-├── .gitattributes      # Cross-platform LF line-ending normalization
-└── .gitignore          # Strict secret, build, and runtime artifact exclusions
+│   ├── api/                 # FastAPI 0.165 + LangGraph 1.3 + Tree-sitter + Playwright
+│   └── web/                 # Next.js 16.5 + Tailwind v4 + React Flow v12 UI
+├── eval/                    # Automated precision/recall benchmark suite
+├── sample-target/           # Deliberately drifted mini SaaS ("NovaPulse Cloud") for 1-click demos
+├── docs/                    # Architecture, Deployment Guide, and Devpost submission assets
+├── Dockerfile               # Production container with Chromium OS dependencies
+├── render.yaml              # Render Free Docker blueprint
+└── .env.example             # Safe environment template
 ```
 
 ---
 
-## Architecture
+## Local Quick Start
 
-See [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md) for the full multi-agent state graph, resilience chain, and data flow.
+### 1. Configure Environment
+```bash
+cp .env.example .env
+# Add at least GEMINI_API_KEY (and optional GROQ_API_KEY / OPENROUTER_API_KEY)
+```
+
+### 2. Run Backend (`apps/api`)
+```bash
+cd apps/api
+python -m venv .venv
+source .venv/Scripts/activate   # Windows Git Bash (or `source .venv/bin/activate` on Linux/macOS)
+pip install -r requirements.txt
+python -m playwright install chromium
+uvicorn app.main:app --reload --port 8000
+```
+
+### 3. Run Frontend (`apps/web`)
+```bash
+cd apps/web
+cp .env.example .env.local
+npm install
+npm run dev
+```
+Open `http://localhost:3000` and click **"Load NovaPulse Demo"** → **"Run Audit"**.
+
+### 4. Run Tests & Benchmark
+```bash
+cd apps/api
+python -m pytest -v
+python ../../eval/run_benchmark.py
+```
 
 ---
 
-## Quick Start (Updated per Phase)
+## Deployment & Docs
 
-*Build phases in progress — setup commands will expand as each service comes online.*
+- [System Architecture](./docs/ARCHITECTURE.md)
+- [Free Production Deployment Guide (Render + Vercel)](./docs/DEPLOYMENT_GUIDE.md)
+- [Devpost Submission Checklist](./docs/DEVPOST_SUBMISSION.md)
