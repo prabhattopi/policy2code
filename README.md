@@ -105,4 +105,3 @@ python ../../eval/run_benchmark.py
 
 - [System Architecture](./docs/ARCHITECTURE.md)
 - [Free Production Deployment Guide (Render + Vercel)](./docs/DEPLOYMENT_GUIDE.md)
-- [Devpost Submission Checklist](./docs/DEVPOST_SUBMISSION.md)

@@ -39,7 +39,7 @@ Because Playwright Chromium requires Linux system libraries, we deploy using our
 4. Click **Deploy Web Service**. Wait ~4–6 minutes for the Docker build (Chromium OS dependencies install automatically).
 5. Once live, test `https://<your-render-service>.onrender.com/health` in your browser!
 
-> **Note on Render Free Tier:** Free instances spin down after 15 minutes of inactivity. Before recording your demo video (and mention in Devpost README), visit `/health` once so the container is warm (~30s first cold start).
+> **Note on Render Free Tier:** Free instances spin down after 15 minutes of inactivity. Visit `/health` once before running a live demo so the container is warm (~30s first cold start).
 
 ---
 
