@@ -4,9 +4,10 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
-# Install git (for shallow-cloning target repos) and minimal build/runtime libs
+# Install git (for shallow-cloning target repos), libatomic1 (required by Playwright Node driver), and TLS certs
 RUN apt-get update && apt-get install -y --no-install-recommends \
     git \
+    libatomic1 \
     ca-certificates \
     && rm -rf /var/lib/apt/lists/*
 
