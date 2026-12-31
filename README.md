@@ -1,5 +1,7 @@
 # Policy2Code
 
+![Policy2Code — Autonomous Privacy & Compliance Drift Auditor](./docs/banner.png)
+
 > **Autonomous Privacy & Compliance Drift Auditor & Auto-Fixer**  
 > Built for **Zyrelyx Global AI Hackathon 2026** (*Architect, deploy, and scale next generation AI agents and autonomous SaaS*).
 
